@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nepal Budget Tracker | Daily Revenue and Expenditure</title>
+<meta name="description" content="Daily tracker of Government of Nepal revenue collection and expenditure against budget, from FCGO's Daily Receipts and Payments Status.">
+<link rel="stylesheet" href="assets/styles.css">
+<script>
+  try { const t = localStorage.getItem("nbt-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<script src="assets/vendor/echarts.min.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <div>
+      <h1>Nepal Budget Tracker</h1>
+      <p class="sub">Government of Nepal revenue and expenditure against budget, updated daily</p>
+    </div>
+    <div class="asof">
+      <div class="asof-label">Latest report</div>
+      <div class="asof-date" id="asofDate">Loading</div>
+      <div class="asof-upd" id="asofUpd"></div>
+    </div>
+  </div>
+</header>
+
+<nav class="controls wrap" aria-label="Dashboard controls">
+  <label>As of date
+    <input type="date" id="ctlDate">
+    <span class="bs-hint" id="ctlDateBS"></span>
+  </label>
+  <label>Units
+    <select id="ctlUnit">
+      <option value="bn">NRs. Billion (Arba)</option>
+      <option value="cr">NRs. Crore</option>
+      <option value="lakh">NRs. Lakh</option>
+    </select>
+  </label>
+  <div class="fy-pick">
+    <span>Compare fiscal years</span>
+    <div id="ctlFY" class="chips"></div>
+  </div>
+  <button id="ctlTheme" class="btn ghost" type="button" aria-label="Toggle dark mode">Dark mode</button>
+</nav>
+
+<main class="wrap">
+  <section class="kpis" id="kpis" aria-label="Key figures"></section>
+
+  <section class="grid two">
+    <article class="card hero">
+      <header class="card-h">
+        <div>
+          <h2>Capital expenditure absorption</h2>
+          <p class="card-s">Share of annual capital budget spent, by days since Shrawan 1</p>
+        </div>
+      </header>
+      <div class="chart" id="chCapital"></div>
+    </article>
+    <article class="card">
+      <header class="card-h">
+        <div>
+          <h2>Revenue collection</h2>
+          <p class="card-s">Share of annual revenue target collected (tax plus non-tax), by days since Shrawan 1</p>
+        </div>
+      </header>
+      <div class="chart" id="chRevenue"></div>
+    </article>
+  </section>
+
+  <section class="card">
+    <header class="card-h">
+      <div>
+        <h2>Trend explorer</h2>
+        <p class="card-s" id="explorerSub"></p>
+      </div>
+      <div class="card-ctl">
+        <select id="exMetric" aria-label="Metric"></select>
+        <div class="seg" role="group" aria-label="View">
+          <button type="button" data-v="pct" class="on">% of budget</button>
+          <button type="button" data-v="amt">Cumulative amount</button>
+          <button type="button" data-v="daily">Daily flow</button>
+        </div>
+      </div>
+    </header>
+    <div class="chart tall" id="chExplorer"></div>
+  </section>
+
+  <section class="grid two">
+    <article class="card">
+      <header class="card-h">
+        <div>
+          <h2>Monthly receipts and expenditure</h2>
+          <p class="card-s" id="monthlySub"></p>
+        </div>
+      </header>
+      <div class="chart" id="chMonthly"></div>
+    </article>
+    <article class="card">
+      <header class="card-h">
+        <div>
+          <h2>Expenditure mix by month</h2>
+          <p class="card-s" id="mixSub"></p>
+        </div>
+      </header>
+      <div class="chart" id="chMix"></div>
+    </article>
+  </section>
+
+  <section class="card">
+    <header class="card-h">
+      <div>
+        <h2>Same point, every year</h2>
+        <p class="card-s" id="yoySub"></p>
+      </div>
+    </header>
+    <div class="table-wrap"><table id="tblYoY" class="tbl"></table></div>
+  </section>
+
+  <section class="card">
+    <header class="card-h">
+      <div>
+        <h2>Compare two dates</h2>
+        <p class="card-s">Pick any two report dates, from any fiscal year</p>
+      </div>
+      <div class="card-ctl">
+        <label class="inline">From <input type="date" id="cmpA"></label>
+        <label class="inline">To <input type="date" id="cmpB"></label>
+      </div>
+    </header>
+    <div class="table-wrap"><table id="tblCmp" class="tbl"></table></div>
+  </section>
+
+  <section class="card">
+    <header class="card-h">
+      <div>
+        <h2>Daily data</h2>
+        <p class="card-s" id="dataSub"></p>
+      </div>
+      <div class="card-ctl">
+        <select id="dtFY" aria-label="Fiscal year"></select>
+        <button class="btn" id="dlCSV" type="button">Download CSV</button>
+        <a class="btn ghost" href="data/budget.csv" download>Full history CSV</a>
+      </div>
+    </header>
+    <div class="table-wrap scroll"><table id="tblData" class="tbl"></table></div>
+  </section>
+
+  <footer class="foot">
+    <p>Source: Financial Comptroller General Office (FCGO), <a href="https://dailybudgetary.fcgo.gov.np/" target="_blank" rel="noopener">Daily Receipts and Payments Status</a>. FCGO notes that the figures are not processed and may change after reconciliation, that expenditure from direct payment is only partially included, and that internal and external borrowings are not included in total receipts.</p>
+    <p>Fiscal years are aligned by days since Shrawan 1. "Surplus / (deficit)" here is total receipts less total expenditure from treasury, including financing. Data refreshes automatically twice a day.</p>
+  </footer>
+</main>
+
+<div id="loadErr" class="load-err" hidden></div>
+<script src="assets/app.js"></script>
+</body>
+</html>
